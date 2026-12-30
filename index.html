@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>🥁 Drum Kit</title>
+  <style>
+    :root { font-family: "Trebuchet MS", system-ui, sans-serif; color: #56301f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 50% 20%, #fff9e9 0 20%, #ffecc7 62%, #f6d39c 100%); overflow-x: hidden; }
+    .game { width: min(720px, calc(100vw - 28px)); padding: 26px 18px 20px; text-align: center; }
+    h1 { margin: 0 0 16px; font-size: clamp(30px, 7vw, 44px); line-height: 1; letter-spacing: -1px; }
+    .kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .drum { position: relative; min-height: 190px; border: 0; border-radius: 26px; background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,246,220,.94)); box-shadow: 0 10px 22px rgba(151,102,48,.16), inset 0 0 0 3px rgba(255,255,255,.75); cursor: pointer; color: #6b3d27; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s, box-shadow .08s, filter .12s; }
+    .drum:hover { filter: brightness(1.03); }
+    .drum:active, .drum.hit { transform: translateY(5px) scale(.96); box-shadow: 0 4px 8px rgba(151,102,48,.18), inset 0 0 0 3px rgba(255,255,255,.75); }
+    .drum-icon { display: block; font-size: clamp(58px, 13vw, 82px); line-height: 1; filter: drop-shadow(0 5px 3px rgba(117,75,42,.12)); }
+    .drum-name { display: block; margin-top: 10px; font-size: clamp(19px, 4.5vw, 25px); font-weight: 900; }
+    .drum-action { display: block; margin-top: 4px; font-size: 16px; opacity: .72; }
+    .big { grid-column: span 2; min-height: 205px; }
+    .rhythm-panel { margin-top: 18px; min-height: 112px; border-radius: 22px; background: rgba(255,248,224,.72); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); padding: 12px 14px 14px; }
+    .label { margin: 0 0 7px; font-size: 18px; font-weight: 900; }
+    #rhythm { min-height: 30px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; font-size: 20px; font-weight: 900; color: #d56d35; }
+    #rhythm.empty { color: #b48b68; font-weight: 700; }
+    .beat { animation: pop .22s ease-out; }
+    @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    #clear { margin-top: 5px; border: 0; border-radius: 14px; padding: 9px 18px; background: #ef8f57; color: white; font: 900 16px "Trebuchet MS", sans-serif; cursor: pointer; box-shadow: 0 5px 0 #c96b38; }
+    #clear:active { transform: translateY(3px); box-shadow: 0 2px 0 #c96b38; }
+    .hint { margin: 12px 0 0; font-size: 14px; color: #956c4f; }
+    @media (max-width: 480px) { .game { width: 100%; padding: 18px 12px 12px; } .kit { gap: 10px; } .drum { min-height: 158px; border-radius: 20px; } .big { min-height: 170px; } }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>🥁 Drum Kit</h1>
+    <section class="kit" aria-label="ชุดกลอง">
+      <button class="drum big" data-key="kick" data-text="บูม!" aria-label="กลองใหญ่"><span class="drum-icon">🥁</span><span class="drum-name">กลองใหญ่</span><span class="drum-action">แตะเล่น</span></button>
+      <button class="drum" data-key="snare" data-text="แชะ!" aria-label="สแนร์"><span class="drum-icon">🪘</span><span class="drum-name">สแนร์</span><span class="drum-action">แตะเล่น</span></button>
+      <button class="drum" data-key="hihat" data-text="ติ๊ก!" aria-label="ไฮแฮต"><span class="drum-icon">🎶</span><span class="drum-name">ไฮแฮต</span><span class="drum-action">แตะเล่น</span></button>
+      <button class="drum big" data-key="crash" data-text="ฉาบ!" aria-label="ฉาบ"><span class="drum-icon">🔔</span><span class="drum-name">ฉาบ</span><span class="drum-action">แตะเล่น</span></button>
+    </section>
+    <section class="rhythm-panel">
+      <p class="label">จังหวะที่เล่น</p>
+      <div id="rhythm" class="empty">ยังไม่มีจังหวะ</div>
+      <button id="clear">ล้างจังหวะ</button>
+    </section>
+    <p class="hint">แตะเพื่อจำลองจังหวะกลองในหน้าจอ (ยังไม่ใช่เสียงจริง)</p>
+  </main>
+  <script>
+    const rhythm = document.getElementById('rhythm');
+    const drums = [...document.querySelectorAll('.drum')];
+    const beats = [];
+
+    function render() {
+      rhythm.classList.toggle('empty', beats.length === 0);
+      rhythm.innerHTML = beats.length ? beats.map((beat, i) => `<span class="beat" style="animation-delay:${i * 30}ms">${beat}</span>`).join('') : 'ยังไม่มีจังหวะ';
+    }
+
+    drums.forEach(drum => drum.addEventListener('pointerdown', () => {
+      drum.classList.add('hit');
+      setTimeout(() => drum.classList.remove('hit'), 150);
+      beats.push(drum.dataset.text);
+      if (beats.length > 12) beats.shift();
+      render();
+    }));
+
+    document.getElementById('clear').addEventListener('click', () => { beats.length = 0; render(); });
+  </script>
+</body>
+</html>
